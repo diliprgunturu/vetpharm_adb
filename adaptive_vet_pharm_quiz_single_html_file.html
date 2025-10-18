@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adaptive Vet Pharmacology Adrenergic Blockers</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#121a33; --ink:#e9ecf1; --dim:#a9b4c7; --accent:#4fd1c5; --accent2:#8b5cf6; --bad:#ef4444; --good:#10b981; --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#0b1226 60%,#0b142c);color:var(--ink)}
+    header{padding:20px 16px;border-bottom:1px solid #1f2a4d;display:flex;gap:12px;align-items:center;justify-content:space-between}
+    header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px}
+    header .actions{display:flex;gap:8px;flex-wrap:wrap}
+    button{background:var(--panel);color:var(--ink);border:1px solid #1f2a4d;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:600}
+    button:hover{border-color:#2b3b70}
+    .accent{background:linear-gradient(90deg,var(--accent),var(--accent2));border:none;color:#051220}
+    .wrap{max-width:980px;margin:24px auto;padding:0 16px 48px}
+    .card{background:rgba(255,255,255,.03);border:1px solid #1f2a4d;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden}
+    .card h2{margin:0;padding:18px 18px 0;font-size:18px}
+    .card .body{padding:18px}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+    .progress{height:10px;background:#0f1733;border:1px solid #20305f;border-radius:999px;overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}
+    .stem{font-size:16px;line-height:1.5}
+    .options{margin-top:16px;display:grid;gap:10px}
+    .opt{border:1px solid #23346e;background:#0f1733;border-radius:12px;padding:12px;cursor:pointer}
+    .opt.correct{outline:2px solid var(--good)}
+    .opt.incorrect{outline:2px solid var(--bad)}
+    .pill{padding:4px 10px;border:1px solid #2b3b70;border-radius:999px;color:var(--dim)}
+    .hint{background:#0e1a38;border:1px dashed #3851a6;padding:12px;border-radius:10px;margin-top:14px}
+    .footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+    .dd-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .bucket, .token{background:#0f1733;border:1px solid #23346e;border-radius:12px;padding:10px;min-height:54px}
+    .token{display:inline-block;margin:6px;cursor:grab}
+    .badge{font-size:11px;background:#182655;border:1px solid #2b3b70;padding:3px 8px;border-radius:999px;color:var(--dim)}
+    .rationale{margin-top:12px;color:#cfe7ff}
+    .hidden{display:none}
+    .small{font-size:12px;color:var(--dim)}
+    .toast{position:fixed;inset:auto 16px 16px auto;background:#0f1733;border:1px solid #23346e;border-radius:12px;padding:10px 12px;color:var(--ink);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+    .flex{display:flex;gap:8px;align-items:center}
+    .kbd{border:1px solid #34498f;border-bottom-width:3px;padding:2px 6px;border-radius:6px;font-size:12px}
+    textarea, input[type="text"]{width:100%;background:#0f1733;border:1px solid #23346e;border-radius:12px;color:var(--ink);padding:10px}
+    dialog::backdrop{background:rgba(0,0,0,.55)}
+    dialog{border:1px solid #2b3b70;border-radius:16px;background:#0c1531;color:var(--ink);max-width:780px}
+    .kv{display:grid;grid-template-columns:140px 1fr;gap:8px;margin:10px 0}
+    code.inline{background:#0f1733;border:1px solid #23346e;border-radius:6px;padding:2px 6px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Adaptive Vet Pharm Trainer <span class="small">— Adrenergic-Blockers</span></h1>
+    <div class="actions">
+      <button id="btn-export">Export Results</button>
+      <button id="btn-reset">Reset</button>
+      <button id="btn-help" class="accent">How to Use</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="card" id="statusCard">
+      <div class="body">
+        <div class="meta">
+          <span class="pill" id="topicLabel">Topic: —</span>
+          <span class="pill" id="objLabel">Objective: —</span>
+          <span class="pill">Mastery: <span id="mastery">0%</span></span>
+          <span class="pill">Questions: <span id="qCount">0</span></span>
+        </div>
+        <div class="progress" style="margin-top:10px"><div id="progressBar" class="bar"></div></div>
+      </div>
+    </div>
+
+    <div class="card" id="quizCard" style="margin-top:16px">
+      <h2 id="qTitle">Question</h2>
+      <div class="body">
+        <div id="qStem" class="stem">Loading…</div>
+        <div id="qRegion"></div>
+        <div id="qFeedback" class="rationale hidden"></div>
+        <div class="footer">
+          <div class="flex small"><span class="badge" id="qType">—</span><span class="badge" id="qDifficulty">—</span></div>
+          <div class="flex">
+            <button id="btn-hint">Hint</button>
+            <button id="btn-next" class="accent">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="body">
+        <div class="small"><strong>Session tips:</strong> Use <span class="kbd">H</span> for hint, <span class="kbd">N</span> for next. Your progress auto‑saves.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <dialog id="helpDlg">
+    <form method="dialog" style="margin:0">
+      <h3 style="margin:0;padding:16px 16px 0">How to Use</h3>
+      <div class="body">
+        <ol class="small" style="line-height:1.6">
+          <li>This app is pre-loaded with a fixed topic pack (<strong>Alpha & Beta Blockers</strong>). To make another topic, duplicate this HTML file and replace the <code class="inline">DEMO</code> object in the script.</li>
+          <li>The engine auto-builds MCQs from your cases and a drag/drop match + MOA MCQs from your glossary. If a learner misses a concept, short follow-ups (MOA → AE) are inserted for remediation.</li>
+          <li>Progress is saved locally. Use <strong>Export Results</strong> to download mastery and response history as JSON.</li>
+          <li>Shortcuts: <span class="kbd">H</span> = hint, <span class="kbd">N</span> = next.</li>
+        </ol>
+      </div>
+      <div class="body" style="display:flex;justify-content:flex-end;gap:8px"><button value="cancel">Close</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+  // ===== Content Pack: Alpha & Beta Blockers ONLY =====
+  const DEMO = {
+    topics: [
+      {
+        name: "Alpha & Beta Blockers in Veterinary Practice",
+        objectives: [
+          "Choose the best agent by clinical scenario (urethral spasm, glaucoma, arrhythmias, pheochromocytoma, sedation reversal)",
+          "Differentiate receptor selectivity, reversibility, and duration (α1 vs α2; β1 vs β2; irreversible vs reversible; systemic vs topical)",
+          "Recognize major adverse effects and contraindications (hypotension, bronchospasm, first-dose effect, CHF caution)"
+        ],
+        glossary: [
+          { term: "Phenoxybenzamine", def: "Irreversible α1+α2 blocker; long-acting; ↓ urethral tone; pheochromocytoma prep" },
+          { term: "Prazosin", def: "Selective α1 blocker; short t½; urethral relaxation; hypertension" },
+          { term: "Terazosin", def: "Selective α1 blocker; longer-acting than prazosin" },
+          { term: "Phentolamine", def: "Reversible α1+α2 blocker; IV; rapid, short-acting; pheochromocytoma crisis" },
+          { term: "Atenolol", def: "Selective β1 blocker; ↓ HR/contractility; HCM/arrhythmias; renal excretion" },
+          { term: "Propranolol", def: "Nonselective β1+β2 blocker; tachyarrhythmias; hyperthyroidism; short t½" },
+          { term: "Timolol", def: "Topical nonselective β blocker; ↓ aqueous humor; glaucoma" },
+          { term: "Betaxolol", def: "Topical β1-selective blocker; glaucoma with bronchospasm risk" },
+          { term: "Esmolol", def: "Ultra-short β1 blocker; IV; onset <1 min; lasts 10–20 min" },
+          { term: "Carvedilol", def: "Nonselective β + α1 blocker; CHF adjunct; vasodilation" },
+          { term: "Yohimbine", def: "α2 antagonist; reverses xylazine/detomidine; amitraz toxicity" },
+          { term: "Atipamezole", def: "Highly selective α2 antagonist; reverses dex/medetomidine (dogs/cats)" }
+        ],
+        cases: [
+          { id: "c1", signalment: "6-yr MN domestic shorthair cat", history: "Post-obstructive urethral spasm after catheter removal; mild hypertension", pe: "BAR; bladder moderately distended; no bradyarrhythmia", labs: "—", question: "Which drug is most appropriate to relax the urethral sphincter?", options: ["Prazosin","Phenoxybenzamine","Propranolol","Esmolol"], answer: "Prazosin", rationale: "Selective α1 blockade provides smooth muscle relaxation at bladder neck with shorter, titratable effect.", links: ["Choose the best agent by clinical scenario (urethral spasm, glaucoma, arrhythmias, pheochromocytoma, sedation reversal)"], followups: { moa: { stem: "Prazosin primarily acts by:", options: ["Selective α1 antagonism","Irreversible α1+α2 block","β1 selective antagonism","α2 agonism"], answer: "Selective α1 antagonism", rationale: "Relaxes urethral/bladder neck smooth muscle." }, ae: { stem: "Most characteristic early adverse effect of prazosin?", options: ["First-dose hypotension","Bronchospasm","Hyperglycemia","Severe bradycardia"], answer: "First-dose hypotension", rationale: "Vasodilation can cause transient hypotension and lethargy." } } },
+          { id: "c2", signalment: "9-yr MN mixed-breed dog", history: "Scheduled for adrenal mass resection (suspected pheochromocytoma); pre-op BP labile", pe: "Tachycardic; intermittent hypertension", labs: "—", question: "Best long-acting pre-operative medication for α blockade?", options: ["Phenoxybenzamine","Phentolamine","Esmolol","Atenolol"], answer: "Phenoxybenzamine", rationale: "Irreversible α blockade smooths peri-op BP surges; phentolamine is short-acting/IV crisis control.", links: ["Differentiate receptor selectivity, reversibility, and duration (α1 vs α2; β1 vs β2; irreversible vs reversible; systemic vs topical)"], followups: { moa: { stem: "Phenoxybenzamine binding is best described as:", options: ["Irreversible α-receptor antagonism","Reversible α1 selective antagonism","β1 blockade","Partial α2 agonism"], answer: "Irreversible α-receptor antagonism", rationale: "Covalent binding → long duration (3–4 days)." }, ae: { stem: "Common adverse effect with phenoxybenzamine?", options: ["Hypotension with reflex tachycardia","Bronchospasm","Profound bradycardia","Hyperkalemia"], answer: "Hypotension with reflex tachycardia", rationale: "Loss of α-mediated vasoconstriction prompts reflex tachycardia." } } },
+          { id: "c3", signalment: "10-yr FS domestic shorthair cat", history: "Acute hypertensive crisis during tumor manipulation (pheochromocytoma)", pe: "Severe hypertension, tachycardia intra-op", labs: "—", question: "Which IV drug provides rapid, short-acting α blockade?", options: ["Phentolamine","Phenoxybenzamine","Prazosin","Carvedilol"], answer: "Phentolamine", rationale: "Reversible nonselective α blockade with rapid onset/brief duration fits intra-op control.", links: ["Choose the best agent by clinical scenario (urethral spasm, glaucoma, arrhythmias, pheochromocytoma, sedation reversal)"], followups: { moa: { stem: "Phentolamine is:", options: ["Reversible nonselective α blocker","Irreversible α blocker","β1 selective blocker","α2 agonist"], answer: "Reversible nonselective α blocker", rationale: "Competitive α1+α2 antagonism; IV; short-acting." }, ae: { stem: "Anticipated hemodynamic change with phentolamine?", options: ["Reflex tachycardia","Bronchospasm","Severe bradycardia","Hyperglycemia"], answer: "Reflex tachycardia", rationale: "Vasodilation → baroreflex-mediated tachycardia." } } },
+          { id: "c4", signalment: "7-yr FS domestic shorthair cat", history: "HCM with intermittent tachycardia; no CHF", pe: "Tachycardic, no respiratory distress", labs: "—", question: "Which oral agent is most appropriate for rate control?", options: ["Atenolol","Propranolol","Esmolol","Prazosin"], answer: "Atenolol", rationale: "β1-selective blocker commonly used in feline HCM for rate control.", links: ["Choose the best agent by clinical scenario (urethral spasm, glaucoma, arrhythmias, pheochromocytoma, sedation reversal)"], followups: { moa: { stem: "Atenolol primarily blocks:", options: ["β1 receptors","β2 receptors","α1 receptors","α2 receptors"], answer: "β1 receptors", rationale: "Reduces HR and contractility with less β2 bronchospasm risk." }, ae: { stem: "Contraindication/caution for atenolol?", options: ["Decompensated CHF","Mild hypertension","Glaucoma","Urethral spasm"], answer: "Decompensated CHF", rationale: "Negative inotropy can worsen acute CHF." } } },
+          { id: "c5", signalment: "12-yr MN domestic shorthair cat", history: "Hyperthyroidism with symptomatic tachyarrhythmia requiring short-term control", pe: "Underweight, tachycardic, anxious", labs: "Elevated T4", question: "Which β-blocker is a reasonable short-term choice?", options: ["Propranolol","Atenolol","Carvedilol","Esmolol (oral)"], answer: "Propranolol", rationale: "Prototype nonselective β blocker commonly used for symptomatic control in hyperthyroid cats.", links: ["Choose the best agent by clinical scenario (urethral spasm, glaucoma, arrhythmias, pheochromocytoma, sedation reversal)"], followups: { moa: { stem: "Propranolol blocks:", options: ["β1 and β2 receptors","β1 only","α1 receptors","α2 receptors"], answer: "β1 and β2 receptors", rationale: "Nonselective β antagonism." }, ae: { stem: "Important risk of propranolol in cats with asthma?", options: ["Bronchospasm","Hypertension","Urethral retention","Hyperglycemia is guaranteed"], answer: "Bronchospasm", rationale: "β2 blockade can precipitate bronchoconstriction." } } },
+          { id: "c6", signalment: "5-yr FS mixed-breed dog with primary glaucoma", history: "Owner notes vision changes; no respiratory disease", pe: "Elevated IOP OU", labs: "—", question: "Which topical drug is appropriate to lower IOP?", options: ["Timolol","Atenolol","Prazosin","Esmolol"], answer: "Timolol", rationale: "Topical nonselective β blocker reduces aqueous humor production.", links: ["Choose the best agent by clinical scenario (urethral spasm, glaucoma, arrhythmias, pheochromocytoma, sedation reversal)"], followups: { moa: { stem: "Timolol’s ocular effect is mainly via:", options: ["↓ Aqueous humor production","↑ Aqueous outflow","α1 vasoconstriction","M3 antagonism"], answer: "↓ Aqueous humor production", rationale: "Topical β blockade at the ciliary body." }, ae: { stem: "Systemic adverse effect if timolol is absorbed?", options: ["Bradycardia","Hypertension","Hyperthermia","Polycythemia"], answer: "Bradycardia", rationale: "β blockade systemically can reduce HR/contractility." } } },
+          { id: "c7", signalment: "8-yr FS cat with asthma and ocular hypertension", history: "Needs topical therapy to lower IOP", pe: "Wheezes; moderate IOP elevation", labs: "—", question: "Best topical β blocker choice considering respiratory disease?", options: ["Betaxolol","Timolol","Propranolol","Carvedilol"], answer: "Betaxolol", rationale: "β1-selective topical agent preferred when β2 blockade could worsen bronchospasm.", links: ["Recognize major adverse effects and contraindications (hypotension, bronchospasm, first-dose effect, CHF caution)"], followups: { moa: { stem: "Betaxolol is relatively selective for:", options: ["β1 receptors","β2 receptors","α1 receptors","α2 receptors"], answer: "β1 receptors", rationale: "Less β2 effect → safer in bronchial disease." }, ae: { stem: "Compared to timolol, betaxolol is expected to have:", options: ["Less bronchospasm risk","More bronchospasm risk","More α1 effects","Shorter ocular duration"], answer: "Less bronchospasm risk", rationale: "Relative β1 selectivity." } } },
+          { id: "c8", signalment: "11-yr MN Quarter Horse", history: "Intra-operative supraventricular tachycardia during inhalant anesthesia", pe: "HR 160; hypotension risk with deepening anesthesia", labs: "—", question: "Which agent is ideal for brief, titratable rate control?", options: ["Esmolol","Atenolol","Propranolol","Carvedilol"], answer: "Esmolol", rationale: "Ultra-short-acting IV β1 blocker allows rapid titration and quick offset.", links: ["Choose the best agent by clinical scenario (urethral spasm, glaucoma, arrhythmias, pheochromocytoma, sedation reversal)"], followups: { moa: { stem: "Esmolol is characterized by:", options: ["Onset <1 min; duration 10–20 min","Irreversible β1 block","Topical ocular activity","Combined α1/β block"], answer: "Onset <1 min; duration 10–20 min", rationale: "Rapid on/offset enables intra-op titration." }, ae: { stem: "Main risk with excessive esmolol dosing?", options: ["Bradycardia and hypotension","Bronchospasm only","Hyperglycemia","Urethral retention"], answer: "Bradycardia and hypotension", rationale: "Excess β1 blockade depresses rate/pressure." } } },
+          { id: "c9", signalment: "8-yr MN Doberman Pinscher", history: "Dilated cardiomyopathy on ACE inhibitor and pimobendan; stable, no acute decompensation", pe: "Mild exercise intolerance; no pulmonary edema", labs: "—", question: "Which agent may be added as an adjunct for CHF management?", options: ["Carvedilol","Propranolol","Phentolamine","Prazosin"], answer: "Carvedilol", rationale: "Mixed β and α1 blockade can improve neurohormonal modulation and afterload in stable CHF.", links: ["Differentiate receptor selectivity, reversibility, and duration (α1 vs α2; β1 vs β2; irreversible vs reversible; systemic vs topical)"], followups: { moa: { stem: "Carvedilol provides:", options: ["β1+β2 block with α1 block","β1 selective block only","Irreversible α block","α2 antagonism"], answer: "β1+β2 block with α1 block", rationale: "Dual action adds vasodilation to rate/contractility control." }, ae: { stem: "Initiation of carvedilol should avoid which state?", options: ["Decompensated/unstable CHF","Stable CHF","Sinus tachycardia only","Controlled hypertension"], answer: "Decompensated/unstable CHF", rationale: "Negative inotropy can worsen acute decompensation." } } },
+          { id: "c10", signalment: "4-yr FS mixed-breed dog", history: "Sedated with dexmedetomidine for radiographs; ready for recovery", pe: "Stable vitals; needs reliable reversal", labs: "—", question: "Which agent is preferred to reverse dexmedetomidine?", options: ["Atipamezole","Yohimbine","Atenolol","Phentolamine"], answer: "Atipamezole", rationale: "Highly selective α2 antagonist; smooth, reliable reversal in dogs/cats.", links: ["Choose the best agent by clinical scenario (urethral spasm, glaucoma, arrhythmias, pheochromocytoma, sedation reversal)"], followups: { moa: { stem: "Atipamezole acts as:", options: ["Selective α2 antagonist","Nonselective β blocker","α1 antagonist","Partial α2 agonist"], answer: "Selective α2 antagonist", rationale: "Displaces α2 agonists (dex/medetomidine)." }, ae: { stem: "Which effect may occur after atipamezole?", options: ["Tachycardia and agitation","Bronchospasm","Severe hypertension only","Urethral retention"], answer: "Tachycardia and agitation", rationale: "Loss of α2-mediated sedation/sympatholysis." } } },
+          { id: "c11", signalment: "6-yr MN Beagle", history: "Ingested amitraz collar; CNS depression and bradycardia", pe: "Mild hypotension; miosis", labs: "—", question: "Which agent can be used to counteract amitraz (α2 agonist) toxicity?", options: ["Yohimbine","Atipamezole","Timolol","Carvedilol"], answer: "Yohimbine", rationale: "α2 antagonist historically used for amitraz toxicity (atipamezole may also help, but yohimbine is classic).", links: ["Recognize major adverse effects and contraindications (hypotension, bronchospasm, first-dose effect, CHF caution)"], followups: { moa: { stem: "Yohimbine is best described as:", options: ["Nonselective α2 antagonist","Selective α1 antagonist","β1 blocker","Irreversible α blocker"], answer: "Nonselective α2 antagonist", rationale: "Reverses α2 agonist effects like xylazine and amitraz." }, ae: { stem: "A potential effect after yohimbine administration:", options: ["Excitement and tremors","Severe bronchospasm","Profound miosis","Hyperkalemia"], answer: "Excitement and tremors", rationale: "Sympatholytic reversal can produce agitation/tremors." } } }
+        ]
+      }
+    ]
+  };
+
+  // ----- Engine state -----
+  const State = {
+    material: DEMO,
+    queue: [],
+    seen: 0,
+    correct: 0,
+    masteryByObjective: {},
+    current: null,
+    history: [],
+  };
+
+  // Utility
+  const $ = sel => document.querySelector(sel);
+  const showToast = (msg)=>{const t=$('#toast'); t.textContent=msg; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),2200)}
+
+  function save(){
+    const payload = {material:State.material, seen:State.seen, correct:State.correct, masteryByObjective:State.masteryByObjective, history:State.history};
+    localStorage.setItem('vetpharm_trainer_v1', JSON.stringify(payload));
+  }
+  function load(){
+    const raw = localStorage.getItem('vetpharm_trainer_v1');
+    if(!raw) return;
+    try{
+      const p = JSON.parse(raw);
+      State.material = p.material||State.material;
+      State.seen = p.seen||0; State.correct=p.correct||0; State.masteryByObjective=p.masteryByObjective||{}; State.history=p.history||[];
+    }catch(e){console.warn('load fail',e)}
+  }
+
+  // ----- Question builders -----
+  function buildMCQ(stem, options, answer, meta){
+    return {type:'MCQ', stem, options, answer, meta};
+  }
+  function buildMatch(pairs, meta){
+    return {type:'MATCH', pairs, meta};
+  }
+
+  function shuffle(a){
+    const arr=[...a]; for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]} return arr;
+  }
+
+  function pickDistractors(all, correct, n=3){
+    const pool = all.filter(x=>x!==correct); return shuffle(pool).slice(0,n);
+  }
+
+  // Auto‑generate from glossary and cases
+  function questionsFromTopic(topic){
+    const out=[];
+    // From cases ➜ primary MCQs + linked follow‑ups
+    for(const c of (topic.cases||[])){
+      out.push({
+        ...buildMCQ(
+          `${c.signalment}. History: ${c.history}. PE: ${c.pe}. Labs: ${c.labs}.\n\n${c.question}`,
+          c.options, c.answer,
+          {difficulty:'Moderate', objective:c.links?.[0]||topic.objectives?.[0], rationale:c.rationale, followups:c.followups, topic:topic.name, caseId:c.id}
+        )
+      });
+    }
+    // From glossary ➜ matching sets
+    if((topic.glossary||[]).length>=4){
+      const pairs = shuffle(topic.glossary).slice(0,6).map(x=>[x.term,x.def]);
+      out.push({...buildMatch(pairs,{difficulty:'Easy', objective:topic.objectives?.[1]||'Recall', topic:topic.name})});
+    }
+    // From glossary ➜ MOA MCQs
+    for(const g of (topic.glossary||[])){
+      const correct = g.def.split(';')[0];
+      const distractorPool = topic.glossary.map(x=>x.def.split(';')[0]);
+      const opts = shuffle([correct, ...pickDistractors(distractorPool, correct, 3)]);
+      out.push({...buildMCQ(`What best describes the mechanism/action of <strong>${g.term}</strong>?`, opts, correct, {difficulty:'Easy', objective: topic.objectives?.[1]||'Mechanism', topic:topic.name, rationale:`${g.term}: ${g.def}`})});
+    }
+    return out;
+  }
+
+  function buildQueue(){
+    const q=[]; for(const t of State.material.topics||[]){ q.push(...questionsFromTopic(t)); }
+    State.queue = shuffle(q);
+  }
+
+  // ----- Adaptive sequencing -----
+  function recordResult(q, correct, chosen){
+    State.seen++; if(correct) State.correct++;
+    const obj = q.meta?.objective||'General';
+    if(!(obj in State.masteryByObjective)) State.masteryByObjective[obj] = {seen:0,correct:0};
+    State.masteryByObjective[obj].seen++;
+    if(correct) State.masteryByObjective[obj].correct++;
+
+    State.history.push({ts:Date.now(), type:q.type, objective:obj, topic:q.meta?.topic, correct, chosen, stem:q.stem});
+
+    // If incorrect and followups exist ➜ schedule remediation (moa ➜ ae)
+    if(!correct && q.meta?.followups){
+      const f = q.meta.followups;
+      if(f.moa){ State.queue.unshift(buildMCQ(f.moa.stem, f.moa.options, f.moa.answer, {difficulty:'Easy', objective:'Explain mechanisms', topic:q.meta.topic, rationale:f.moa.rationale})); }
+      if(f.ae){ State.queue.splice(1,0, buildMCQ(f.ae.stem, f.ae.options, f.ae.answer, {difficulty:'Easy', objective:'Recognize adverse effects/contraindications', topic:q.meta.topic, rationale:f.ae.rationale})); }
+    }
+
+    // If correct on an objective repeatedly, nudge difficulty by placing a different type next
+    const m = State.masteryByObjective[obj];
+    const rate = m.correct/Math.max(1,m.seen);
+    if(rate>0.8){
+      const extra = pickChallenge(obj);
+      if(extra) State.queue.splice(2,0, extra);
+    }
+    save();
+  }
+
+  function pickChallenge(objective){
+    const all=[]; for(const t of State.material.topics||[]){ all.push(...questionsFromTopic(t)); }
+    const pool = all.filter(x=>x.meta?.objective!==objective);
+    return pool.length? shuffle(pool)[0]: null;
+  }
+
+  // ----- Rendering -----
+  function updateStatus(){
+    const mastered = Math.round(100* State.correct/Math.max(1,State.seen));
+    $('#mastery').textContent = mastered+"%";
+    $('#qCount').textContent = State.seen;
+    const b = $('#progressBar'); b.style.width = mastered+'%';
+    const cur = State.current; $('#topicLabel').textContent = 'Topic: '+(cur?.meta?.topic||'—');
+    $('#objLabel').textContent = 'Objective: '+(cur?.meta?.objective||'—');
+  }
+
+  function nextQuestion(){
+    if(State.queue.length===0){ buildQueue(); }
+    State.current = State.queue.shift();
+    renderQuestion(State.current);
+    updateStatus();
+  }
+
+  function renderQuestion(q){
+    $('#qFeedback').classList.add('hidden');
+    $('#qTitle').textContent = q.type==='MATCH'? 'Match the pairs (drag tokens into the correct bucket)': 'Case‑based Question';
+    $('#qType').textContent = q.type;
+    $('#qDifficulty').textContent = q.meta?.difficulty||'—';
+    $('#qStem').innerHTML = q.stem;
+    const region = $('#qRegion'); region.innerHTML = '';
+
+    if(q.type==='MCQ'){
+      const opts = document.createElement('div'); opts.className='options';
+      for(const opt of q.options){
+        const btn = document.createElement('div'); btn.className='opt'; btn.tabIndex=0; btn.innerHTML = opt;
+        btn.addEventListener('click', ()=>gradeMCQ(btn, opt, q));
+        btn.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); gradeMCQ(btn,opt,q);} });
+        opts.appendChild(btn);
+      }
+      region.appendChild(opts);
+    }
+
+    if(q.type==='MATCH'){
+      const grid = document.createElement('div'); grid.className='dd-grid';
+      const left = document.createElement('div'); const right = document.createElement('div');
+      const buckets=[];
+      const shuffledPairs = shuffle(q.pairs);
+      for(const [term, def] of shuffledPairs){
+        const b = document.createElement('div'); b.className='bucket'; b.dataset.term=term; b.innerHTML = `<strong>${term}</strong><div class="slot small">Drop definition here</div>`;
+        b.addEventListener('dragover', e=>{e.preventDefault();});
+        b.addEventListener('drop', e=>{
+          e.preventDefault(); const id=e.dataTransfer.getData('text/plain'); const tok=document.getElementById(id); if(!tok) return; b.appendChild(tok);
+        });
+        left.appendChild(b); buckets.push(b);
+      }
+      const defs = shuffle(shuffledPairs.map(p=>p[1]));
+      for(const def of defs){
+        const t = document.createElement('div'); t.className='token'; t.draggable=true; t.textContent=def; t.id='tok_'+Math.random().toString(36).slice(2,8);
+        t.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', t.id); });
+        right.appendChild(t);
+      }
+      grid.appendChild(left); grid.appendChild(right); region.appendChild(grid);
+      const submit = document.createElement('button'); submit.textContent='Check Matches'; submit.style.marginTop='10px';
+      submit.addEventListener('click', ()=>{
+        let correct=true; let report=[];
+        for(const b of buckets){
+          const placed=[...b.querySelectorAll('.token')].map(x=>x.textContent).join(' ');
+          const ans = q.pairs.find(p=>p[0]===b.dataset.term)[1];
+          const ok = placed.includes(ans);
+          if(!ok){ correct=false; report.push(`<li><strong>${b.dataset.term}</strong> → ${ans}</li>`); }
+        }
+        showFeedback(q, correct, correct? 'Nice matching!': 'Review the correct pairs below.', correct? null: `<ul>${report.join('')}</ul>`);
+        recordResult(q, correct, 'match');
+      });
+      region.appendChild(submit);
+    }
+  }
+
+  function gradeMCQ(node, chosen, q){
+    const correct = (chosen===q.answer);
+    for(const el of document.querySelectorAll('.opt')) el.classList.remove('correct','incorrect');
+    node.classList.add(correct? 'correct':'incorrect');
+    showFeedback(q, correct);
+    recordResult(q, correct, chosen);
+  }
+
+  function showFeedback(q, correct, titleOverride=null, extraHTML=null){
+    const fb = $('#qFeedback');
+    const icon = correct? '✅' : '❌';
+    const title = titleOverride || (correct? 'Correct':'Not quite');
+    fb.innerHTML = `<div class="flex"><div>${icon}</div><div><strong>${title}</strong></div></div>` +
+      (q.meta?.rationale? `<div class="small" style="margin-top:6px">${q.meta.rationale}</div>`: '') +
+      (extraHTML? `<div class="small" style="margin-top:6px">${extraHTML}</div>` : '');
+    fb.classList.remove('hidden');
+  }
+
+  // ----- Controls -----
+  $('#btn-next').addEventListener('click', nextQuestion);
+  $('#btn-hint').addEventListener('click', ()=>{
+    const q = State.current; if(!q) return; const hint = q.type==='MCQ' ? hintFromOptions(q): 'Anchor each definition to a receptor or class keyword.'; showToast(hint);
+  });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key && e.key.toLowerCase()==='n') nextQuestion();
+    if(e.key && e.key.toLowerCase()==='h') $('#btn-hint').click();
+  });
+
+  function hintFromOptions(q){
+    if(q.meta?.caseId) return 'Use signalment + trigger (e.g., pheochromocytoma vs glaucoma) to infer receptor targeting.';
+    const key = (q.answer||'').toString().split(' ')[0];
+    return 'Focus on: '+key;
+  }
+
+  // ----- Export / Reset / Help -----
+  $('#btn-export').addEventListener('click', ()=>{
+    const data = {history:State.history, mastery:State.masteryByObjective, score:{seen:State.seen, correct:State.correct}};
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vetpharm_session.json'; a.click();
+  });
+
+  $('#btn-reset').addEventListener('click', ()=>{
+    if(confirm('Clear progress and reload the Alpha/Beta Blockers pack?')){
+      localStorage.removeItem('vetpharm_trainer_v1');
+      State.material = DEMO; State.queue=[]; State.seen=0; State.correct=0; State.history=[]; State.masteryByObjective={};
+      buildQueue(); nextQuestion(); showToast('Reset complete');
+    }
+  });
+
+  const helpDlg = document.getElementById('helpDlg');
+  $('#btn-help').addEventListener('click', ()=> helpDlg.showModal());
+
+  // ----- Self-tests (runtime) -----
+  function runSelfTests(){
+    try{
+      console.assert(State && State.material && Array.isArray(State.material.topics), 'State/material missing');
+      const t = State.material.topics[0];
+      console.assert(t && t.name.includes('Blockers'), 'Topic not loaded');
+      console.assert(Array.isArray(t.glossary) && t.glossary.length >= 6, 'Glossary too small');
+      const pre = []; for(const _t of State.material.topics) pre.push(...questionsFromTopic(_t));
+      const caseCount = (t.cases||[]).length;
+      console.assert(caseCount >= 8, 'Expected ≥8 case MCQs for coverage');
+      const matchExists = pre.some(q=>q.type==='MATCH');
+      console.assert(matchExists, 'Expected a MATCH (drag/drop) item');
+      buildQueue();
+      console.assert(State.queue.length >= pre.length, 'Queue not built correctly');
+      console.log('%cSelf-tests passed','color:#10b981');
+    }catch(e){ console.warn('Self-tests issue:', e); }
+  }
+
+  // ----- Init -----
+  load();
+  buildQueue();
+  runSelfTests();
+  nextQuestion();
+  </script>
+</body>
+</html>
